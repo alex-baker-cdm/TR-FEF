@@ -1,0 +1,229 @@
+openapi: 3.0.3
+info:
+  title: FEFDataGrid API
+  description: |
+    API specification for the Thomson Reuters Front End Framework DataGrid component.
+    
+    The FEFDataGrid is an AngularJS directive that wraps the DataTables.js library, providing 
+    enterprises with a robust data grid solution featuring sorting, filtering, pagination, 
+    and inline editing capabilities.
+    
+    This API defines the data structure expected by the FEFDataGrid component for rendering
+    tabular data with dynamic column definitions and server-side sorting support.
+  version: 1.0.0
+  contact:
+    name: Thomson Reuters
+  license:
+    name: BSD License
+    url: https://opensource.org/licenses/BSD-3-Clause
+
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+
+tags:
+  - name: DataCollection
+    description: Operations for retrieving grid data collections
+
+paths:
+  /data/datacollection.json:
+    get:
+      tags:
+        - DataCollection
+      summary: Get data collection for grid display
+      description: |
+        Retrieves the complete data collection including column definitions and row data
+        for rendering in the FEFDataGrid component. Supports optional server-side sorting
+        via query parameters.
+      operationId: getDataCollection
+      parameters:
+        - name: sort
+          in: query
+          description: |
+            Sort specification in the format "[field] [direction]" where direction is 
+            either "asc" for ascending or "desc" for descending order.
+            Example: "Entity_space_Name asc"
+          required: false
+          schema:
+            type: string
+            example: "Entity_space_Name asc"
+      responses:
+        '200':
+          description: Successful response containing grid data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataCollectionResponse'
+              example:
+                d:
+                  cols:
+                    - __type: "SigmaGridColumn:OST"
+                      header: "Entity Name"
+                      hidden: false
+                      id: "Entity_space_Name"
+                      width: 270
+                    - __type: "SigmaGridColumn:OST"
+                      header: "Entity ID"
+                      hidden: false
+                      id: "Entity_space_ID"
+                      width: 80
+                  dsOptions:
+                    __type: "SigmaGridDataSet:OST"
+                    data:
+                      - ["Shoals Company", "00100", "Trial Balance", "FEDERAL", "3. Ready for Review", "", "", "", "2012", "12/31", "15", "1"]
+        '404':
+          description: Data collection not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    DataCollectionResponse:
+      type: object
+      description: Root response object containing the data collection
+      required:
+        - d
+      properties:
+        d:
+          $ref: '#/components/schemas/DataCollection'
+
+    DataCollection:
+      type: object
+      description: Container for column definitions and dataset options
+      required:
+        - cols
+        - dsOptions
+      properties:
+        cols:
+          type: array
+          description: Array of column definitions for the grid
+          items:
+            $ref: '#/components/schemas/SigmaGridColumn'
+        dsOptions:
+          $ref: '#/components/schemas/SigmaGridDataSet'
+
+    SigmaGridColumn:
+      type: object
+      description: Column definition for the data grid
+      required:
+        - __type
+        - header
+        - hidden
+        - id
+      properties:
+        __type:
+          type: string
+          description: Type identifier for the column object
+          example: "SigmaGridColumn:OST"
+        header:
+          type: string
+          description: Display header text for the column
+          example: "Entity Name"
+        hidden:
+          type: boolean
+          description: Whether the column should be hidden from display
+          example: false
+        id:
+          type: string
+          description: Unique identifier for the column, used for data binding
+          example: "Entity_space_Name"
+        width:
+          type: integer
+          description: Width of the column in pixels
+          example: 270
+        align:
+          type: string
+          description: Text alignment within the column
+          enum:
+            - left
+            - center
+            - right
+          example: "left"
+        dataType:
+          type: string
+          description: Data type of the column values
+          example: "string"
+        deepdive:
+          type: boolean
+          description: Whether the column supports deep dive functionality
+          example: false
+        dispOrder:
+          type: integer
+          description: Display order of the column
+          example: 6
+        formatString:
+          type: string
+          description: Format string for displaying column values
+          example: ""
+        frozen:
+          type: boolean
+          description: Whether the column is frozen (fixed position)
+          example: false
+        hdAlign:
+          type: string
+          description: Header text alignment
+          enum:
+            - left
+            - center
+            - right
+          example: "left"
+        minWidth:
+          type: integer
+          description: Minimum width of the column in pixels
+          example: 35
+        nolocalize:
+          type: boolean
+          description: Whether to skip localization for this column
+          example: true
+        sortable:
+          type: boolean
+          description: Whether the column supports sorting
+          example: true
+
+    SigmaGridDataSet:
+      type: object
+      description: Dataset containing the actual row data
+      required:
+        - __type
+        - data
+      properties:
+        __type:
+          type: string
+          description: Type identifier for the dataset object
+          example: "SigmaGridDataSet:OST"
+        data:
+          type: array
+          description: |
+            Array of row data where each row is an array of cell values.
+            The order of values corresponds to the order of columns in the cols array.
+          items:
+            type: array
+            items:
+              type: string
+            description: Array of cell values for a single row
+          example:
+            - ["Shoals Company", "00100", "Trial Balance", "FEDERAL", "3. Ready for Review", "", "", "", "2012", "12/31", "15", "1"]
+            - ["Fellows Lake", "00200", "Trial Balance", "FEDERAL", "2. In Progress", "", "", "* CLIENT PORTAL USER", "2012", "12/31", "11", "1"]
+
+    Error:
+      type: object
+      description: Error response object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: Human-readable error message
+          example: "An error occurred while retrieving the data collection"
+        code:
+          type: string
+          description: Error code for programmatic handling
+          example: "DATA_COLLECTION_ERROR"

@@ -1,0 +1,240 @@
+openapi: 3.0.3
+info:
+  title: Fruit API
+  description: |
+    API specification for the Thomson Reuters ng-rosetta Fruit reference applications.
+    
+    The Fruit API provides endpoints for managing a catalog of exotic fruits, demonstrating
+    RESTful API patterns across different Angular framework versions (Angular 1.x, 1.6, 4+,
+    and hybrid applications).
+    
+    This API is implemented using Angular's in-memory-web-api for demonstration purposes,
+    but follows standard RESTful conventions that can be easily adapted to a real backend.
+    
+    The ng-rosetta project series (fruit1x, fruit15, fruit20, fruit20-15) uses this API
+    to demonstrate Angular evolution patterns and migration strategies.
+  version: 1.0.0
+  contact:
+    name: Thomson Reuters
+  license:
+    name: BSD License
+    url: https://opensource.org/licenses/BSD-3-Clause
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server (ng-rosetta applications)
+  - url: http://localhost:3000
+    description: Alternative development server
+
+tags:
+  - name: Fruit
+    description: Operations for managing fruit catalog items
+
+paths:
+  /app/fruit:
+    get:
+      tags:
+        - Fruit
+      summary: Get all fruit items
+      description: |
+        Retrieves the complete list of fruit items from the catalog.
+        Returns an array of FruitItem objects containing details about each fruit
+        including common name, species, region of origin, and reference URLs.
+      operationId: getFruitList
+      responses:
+        '200':
+          description: Successful response containing array of fruit items
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FruitListResponse'
+              example:
+                data:
+                  - id: 1
+                    common_name: "Strawberry Tree"
+                    species: "Arbutus unedo"
+                    region: "Mediteranian"
+                    url: "https://en.wikipedia.org/wiki/Arbutus_unedo"
+                    image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Bowl_of_Strawberry_Tree_berries.jpg/220px-Bowl_of_Strawberry_Tree_berries.jpg"
+                  - id: 2
+                    common_name: "Starfruit"
+                    species: "Averrhoa carambola"
+                    region: "Eastern Asia"
+                    url: "https://en.wikipedia.org/wiki/Carambola"
+                    image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Carambolas765pt.jpg/220px-Carambolas765pt.jpg"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /app/fruit/{id}:
+    get:
+      tags:
+        - Fruit
+      summary: Get a specific fruit item by ID
+      description: |
+        Retrieves a single fruit item from the catalog by its unique identifier.
+        Used by the fruit detail view to display comprehensive information about
+        a selected fruit item.
+      operationId: getFruitItem
+      parameters:
+        - name: id
+          in: path
+          description: Unique identifier of the fruit item
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+      responses:
+        '200':
+          description: Successful response containing the fruit item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FruitItemResponse'
+              example:
+                data:
+                  id: 1
+                  common_name: "Strawberry Tree"
+                  species: "Arbutus unedo"
+                  region: "Mediteranian"
+                  url: "https://en.wikipedia.org/wiki/Arbutus_unedo"
+                  image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Bowl_of_Strawberry_Tree_berries.jpg/220px-Bowl_of_Strawberry_Tree_berries.jpg"
+        '404':
+          description: Fruit item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                message: "Fruit item with id 999 not found"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /data/fruit-data.json:
+    get:
+      tags:
+        - Fruit
+      summary: Get static fruit data file
+      description: |
+        Retrieves the complete fruit catalog from a static JSON file.
+        This endpoint is used by the fruit1x, fruit15, and fruit20-15 applications
+        that load data from static files rather than the in-memory-web-api.
+        
+        The response format is a direct array of fruit items without a wrapper object.
+      operationId: getStaticFruitData
+      responses:
+        '200':
+          description: Successful response containing array of fruit items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FruitItem'
+              example:
+                - id: 1
+                  common_name: "Strawberry Tree"
+                  species: "Arbutus unedo"
+                  region: "Mediteranian"
+                  url: "https://en.wikipedia.org/wiki/Arbutus_unedo"
+                  image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Bowl_of_Strawberry_Tree_berries.jpg/220px-Bowl_of_Strawberry_Tree_berries.jpg"
+                - id: 2
+                  common_name: "Red Bayberry"
+                  species: "Myrica rubra"
+                  region: "Eastern Asia"
+                  url: "https://en.wikipedia.org/wiki/Myrica_rubra"
+                  image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Yangmei.jpg/220px-Yangmei.jpg"
+        '404':
+          description: Data file not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    FruitItem:
+      type: object
+      description: Represents a single fruit item in the catalog
+      required:
+        - id
+        - common_name
+        - species
+        - region
+      properties:
+        id:
+          type: integer
+          description: Unique identifier for the fruit item
+          example: 1
+        common_name:
+          type: string
+          description: Common name of the fruit
+          example: "Strawberry Tree"
+        species:
+          type: string
+          description: Scientific species name of the fruit
+          example: "Arbutus unedo"
+        region:
+          type: string
+          description: Geographic region where the fruit is commonly found
+          example: "Mediteranian"
+        url:
+          type: string
+          format: uri
+          description: URL to external reference (e.g., Wikipedia article)
+          example: "https://en.wikipedia.org/wiki/Arbutus_unedo"
+        image_url:
+          type: string
+          format: uri
+          description: URL to an image of the fruit
+          example: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Bowl_of_Strawberry_Tree_berries.jpg/220px-Bowl_of_Strawberry_Tree_berries.jpg"
+
+    FruitListResponse:
+      type: object
+      description: Response wrapper for fruit list endpoint
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          description: Array of fruit items
+          items:
+            $ref: '#/components/schemas/FruitItem'
+
+    FruitItemResponse:
+      type: object
+      description: Response wrapper for single fruit item endpoint
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/FruitItem'
+
+    Error:
+      type: object
+      description: Error response object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: Human-readable error message
+          example: "An error occurred while retrieving fruit data"
+        code:
+          type: string
+          description: Error code for programmatic handling
+          example: "FRUIT_NOT_FOUND"
