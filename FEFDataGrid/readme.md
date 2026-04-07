@@ -75,7 +75,7 @@ Example:
 
 **1. Install NodeJS**
 
-The source code is packaged with the files necessary to run it in a local web server and to be tested using the Karma test tools. To get started you must first download and install NodeJS. Get the latest version here: [http://nodejs.org/](http://nodejs.org/)
+The source code is packaged with the files necessary to run it in a local web server and to be tested using the Karma test tools. To get started you must first download and install NodeJS (Node.js 22 LTS recommended). Get the latest version here: [http://nodejs.org/](http://nodejs.org/)
 
 **2. Install the necessary support files.**
 

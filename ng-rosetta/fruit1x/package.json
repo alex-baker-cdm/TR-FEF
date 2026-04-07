@@ -60,7 +60,7 @@
     "requirejs": "~2.1"
   },
   "engines": {
-    "node": ">=0.10.0"
+    "node": ">=22.0.0"
   },
   "dependencies": {}
 }

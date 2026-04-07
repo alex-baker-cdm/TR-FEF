@@ -16,7 +16,7 @@ Features of this application are:
         * A Fruit-Detail route: Detail route that demonstrates form layout and using the route-resolve function to extract detail data from a route parameter during routing. A custom directive also displays image data and serves as a link to the item's source article.
 
 ## Open Source Tooling Installation
-1. Install [NodeJs](http://nodejs.org). NodeJS is a JavaScript runtime environment built on the Chrome V8 JavaScript engine. The NodeJS installation includes the Node Package Manager aka NPM, 
+1. Install [NodeJs](http://nodejs.org) (Node.js 22 LTS recommended). NodeJS is a JavaScript runtime environment built on the Chrome V8 JavaScript engine. The NodeJS installation includes the Node Package Manager aka NPM, 
 which is used to download the majority of the remaining tools.  
 
 2. Install [Grunt](http://gruntjs.com). Grunt is a NodeJS Task Runner plugin that allows various code maintenance tasks 

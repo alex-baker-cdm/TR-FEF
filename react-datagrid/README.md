@@ -27,10 +27,10 @@ This project provides a modern, type-safe foundation for building data grid comp
 
 ### Prerequisites
 
-**IMPORTANT:** Node.js 18+ is **required** for this project. The project uses modern JavaScript features and dependencies (TypeScript 5.2, Vite 5.0) that are not compatible with older Node versions.
+**IMPORTANT:** Node.js 22+ is **required** for this project. The project uses modern JavaScript features and dependencies (TypeScript 5.2, Vite 5.0) that are not compatible with older Node versions.
 
-- **Node.js 18+** (recommended: Node.js 20 LTS)
-- npm 9+ or yarn 1.22+
+- **Node.js 22+** (recommended: Node.js 22 LTS)
+- npm 10+ or yarn 1.22+
 
 To check your Node version:
 ```bash
